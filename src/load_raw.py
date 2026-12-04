@@ -7,11 +7,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-RAW_DIR = Path("data/raw")
+RAW_DIR = Path(os.environ.get("RAW_DIR", "data/raw"))
 
 CONN = dict(
-    host="localhost",
-    port=5435,
+    host=os.environ.get("POSTGRES_HOST", "localhost"),
+    port=int(os.environ.get("POSTGRES_PORT", "5435")),
     dbname=os.environ["POSTGRES_DB"],
     user=os.environ["POSTGRES_USER"],
     password=os.environ["POSTGRES_PASSWORD"],
