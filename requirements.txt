@@ -1,2 +1,5 @@
+
 psycopg[binary]
 python-dotenv
+dbt-core==1.12.8
+dbt-postgres==1.11.0
