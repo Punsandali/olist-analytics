@@ -26,3 +26,9 @@
 - 775 orders have no items (603 unavailable, 164 canceled, 5 created, 2 invoiced, 1 shipped). They carry no revenue. The 2 invoiced and 1 shipped orders without items are unexplained anomalies.
 - Payments differ from items price plus freight on 304 of 98,666 orders with items (0.3 percent). Cause not investigated.
 - Revenue is defined as items price plus freight value. payment_total is kept for reference only.
+
+## Customers
+- customer_id is new for every order. The real person is customer_unique_id.
+- Of 93,358 customers with delivered orders, 90,557 (97.0 percent) ordered once and 2,801 (3.0 percent) ordered more than once.
+- Frequency is therefore not used for segmentation. Segments use recency and spend, with repeat buyers as their own group.
+- Recency is measured against the last delivered purchase date in the data, not today's date.
