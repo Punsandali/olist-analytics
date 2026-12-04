@@ -21,3 +21,8 @@
 ## Products
 - 610 products have no category in the source. They are kept and labelled 'unknown' in the marts.
 - Category names are translated to English where a translation exists, else the Portuguese name is kept.
+
+## Order items and revenue
+- 775 orders have no items (603 unavailable, 164 canceled, 5 created, 2 invoiced, 1 shipped). They carry no revenue. The 2 invoiced and 1 shipped orders without items are unexplained anomalies.
+- Payments differ from items price plus freight on 304 of 98,666 orders with items (0.3 percent). Cause not investigated.
+- Revenue is defined as items price plus freight value. payment_total is kept for reference only.
