@@ -18,3 +18,6 @@
 - Rule: one review per order. Keep the most recent by `review_answer_timestamp`
   (ties broken by `review_id`). Orders without a review keep a null score.
 - Joining raw reviews directly to orders would duplicate order rows and inflate revenue.
+## Products
+- 610 products have no category in the source. They are kept and labelled 'unknown' in the marts.
+- Category names are translated to English where a translation exists, else the Portuguese name is kept.
