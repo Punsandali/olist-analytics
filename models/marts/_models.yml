@@ -65,3 +65,14 @@ models:
           - accepted_values:
               arguments:
                 values: ['repeat buyer', 'recent, higher spend', 'recent, lower spend', 'lapsed, higher spend', 'lapsed, lower spend']
+
+  - name: seller_performance
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
