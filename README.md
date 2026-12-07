@@ -68,7 +68,7 @@ Of 95,824 delivered orders with a review, 7,661 (8.0%) arrived after the estimat
 Late orders average 2.57 stars against 4.29 for on-time orders. The drop is sharpest beyond 3 days late, and delivering early adds little. This is a correlation: late orders may differ in seller, product or region, and reviewers are not a random sample.
 
 **2. Low-rated sellers are not only slow sellers.**
-634 sellers with 30 or more orders cover 83.3% of seller orders. Among the 15 lowest-rated of them (2.33 to 3.34 stars), several have late rates of 26% to 32%, but four are at 11% or below, so delivery does not explain them all. What does is not answerable from this data.
+627 sellers with 30 or more delivered orders cover 83.1% of seller-order links. Among the 15 lowest-rated of them (2.33 to 3.34 stars), several have late rates of 26% to 32%, but four are at 11% or below, so delivery does not explain them all. What does is not answerable from this data.
 
 **3. Almost all customers buy once.**
 Of 93,358 customers with delivered orders, 90,557 (97.0%) ordered once and 2,801 (3.0%) more than once. Because of this, segments use recency and spend, not frequency. The two higher-spend segments are about 47% of customers and 75% of spend. Repeat buyers spend about 308 each against about 165 on average.
