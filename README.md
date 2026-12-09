@@ -1,6 +1,6 @@
 # Olist Marketplace Analytics
 
-A PostgreSQL + dbt analytics project on the Olist Brazilian e-commerce dataset. It loads 9 raw tables, models them into a tested star schema, and uses SQL to look at delivery performance, seller quality and customer behaviour.
+A PostgreSQL + dbt analytics project on the Olist Brazilian e-commerce dataset. It loads 9 raw tables, models them into a tested star schema, uses SQL to look at delivery performance, seller quality and customer behaviour, and presents the results in a Power BI dashboard.
 
 ![dbt tests on sample data](https://github.com/Punsandali/olist-analytics/actions/workflows/ci.yml/badge.svg)
 
@@ -14,7 +14,7 @@ A PostgreSQL + dbt analytics project on the Olist Brazilian e-commerce dataset. 
 
 ## Stack
 
-PostgreSQL 15 (Docker), Python 3.12, dbt Core 1.12 with dbt-postgres 1.11, SQL, GitHub Actions.
+PostgreSQL 15 (Docker), Python 3.12, dbt Core 1.12 with dbt-postgres 1.11, SQL, Power BI Desktop, GitHub Actions.
 
 ## Architecture
 
@@ -29,10 +29,11 @@ analytics_staging  (7 views)
       |  dbt marts
       v
 analytics_marts: dim_customers, dim_products, dim_sellers,
-                 fct_order_items, fct_orders, customer_summary
-      |
-      v
-SQL analysis (sql/)
+                 fct_order_items, fct_orders, customer_summary,
+                 seller_performance
+      |                         |
+      v                         v
+SQL analysis (sql/)       Power BI dashboard (screenshots below)
 ```
 
 ## Data quality and modelling rules
@@ -48,8 +49,9 @@ Decisions came from profiling the raw data. Full list in [docs/modelling_rules.m
 
 ## Tests and reconciliation
 
-- 40 dbt tests: unique and not-null keys, relationships between tables, accepted values. All passed on the real data (21 on staging models when first run).
-- Reconciliation: order-items price totals **13,591,643.70** in raw, in `fct_orders` and in `fct_order_items`. Customer spend totals **15,419,773.75** in `customer_summary` and in `fct_orders` (delivered orders).
+- dbt tests cover unique and not-null keys, relationships between tables and accepted values, on both the staging models and the marts. All pass on the real data.
+- Reconciliation: item price totals **13,591,643.70** in the raw table, in `fct_order_items` and in `fct_orders`, and the same total across all 3,095 sellers in `seller_performance`. Customer spend totals **15,419,773.75** in `customer_summary` and in `fct_orders` (delivered orders).
+- Dashboard figures were checked against SQL queries on the same database.
 - **CI** runs `dbt build` on every push against a small synthetic dataset (60 orders) that reproduces the awkward cases above. It proves the code works on data of this shape. It does not re-test the real data: the results in this README come from the local run.
 
 ## Findings
@@ -68,18 +70,46 @@ Of 95,824 delivered orders with a review, 7,661 (8.0%) arrived after the estimat
 Late orders average 2.57 stars against 4.29 for on-time orders. The drop is sharpest beyond 3 days late, and delivering early adds little. This is a correlation: late orders may differ in seller, product or region, and reviewers are not a random sample.
 
 **2. Low-rated sellers are not only slow sellers.**
-627 sellers with 30 or more delivered orders cover 83.1% of seller-order links. Among the 16 lowest-rated of them (2.33 to 3.34 stars, counting a tie at 3.34), five have late rates of 26% to 32%, but four are at 11% or below, so delivery does not explain them all.What does is not answerable from this data.
+627 sellers with 30 or more delivered orders cover 83.1% of seller-order links. Among the 16 lowest-rated of them (2.33 to 3.34 stars, counting a tie at 3.34), five have late rates of 26% to 32%, but four are at 11% or below, so delivery does not explain them all. What does is not answerable from this data.
 
 **3. Almost all customers buy once.**
 Of 93,358 customers with delivered orders, 90,557 (97.0%) ordered once and 2,801 (3.0%) more than once. Because of this, segments use recency and spend, not frequency. The two higher-spend segments are about 47% of customers and 75% of spend. Repeat buyers spend about 308 each against about 165 on average.
+
+## Dashboard
+
+Three Power BI pages read the dbt marts. Screenshots only: the `.pbix` file contains a copy of the data, and the Olist license does not allow redistributing it, so the file is not published.
+
+**Delivery and reviews.** Average review score by delivery against the estimated date. The two cards show 99,441 orders and 13.59M in item prices (13,591,643.70), which match the reconciled database totals.
+
+![Delivery and reviews](docs/images/dashboard_delivery.png)
+
+**Sellers.** The lowest-rated sellers with 30 or more delivered orders (627 sellers qualify), and a scatter chart of late rate against review score for all of them. The table has 16 rows because two sellers tie at 3.34. In the chart, most sellers have late rates under about 15% and scores between about 3.5 and 4.5. Beyond about 20% late, most sellers score below 4, but the pattern is loose, and several low-rated sellers are rarely late.
+
+![Sellers](docs/images/dashboard_sellers.png)
+
+**Customers.** 93,358 customers, 15,419,773.75 total spend and 2,801 repeat buyers.
+
+| Segment | Customers | % of customers | % of spend | Avg review |
+|---|---|---|---|---|
+| recent, higher spend | 22,472 | 24.1% | 38.1% | 4.09 |
+| lapsed, higher spend | 21,739 | 23.3% | 37.3% | 4.11 |
+| lapsed, lower spend | 23,683 | 25.4% | 9.8% | 4.21 |
+| recent, lower spend | 22,663 | 24.3% | 9.3% | 4.20 |
+| repeat buyer | 2,801 | 3.0% | 5.6% | 4.20 |
+
+Segments split customers into quarters by recency and spend, so their sizes are equal by design.
+
+![Customers](docs/images/dashboard_customers.png)
 
 ## Limitations
 
 - Review scores use the most recent review per order. 768 orders have no review.
 - An order with several sellers counts towards each seller in the seller analysis.
 - Recency is measured from the last purchase in the data, not from today.
+- Findings are correlations. The data cannot show why a seller is rated low.
 - The sample used in CI is synthetic and tiny.
-- Currency is not stated in my check of the dataset documentation, so amounts are shown as in the source.
+- I did not verify a currency for the amounts, so none is shown.
+- The Power BI report is built on a local database, and the file is not shared.
 
 ## Run it yourself
 
@@ -91,7 +121,7 @@ Of 93,358 customers with delivered orders, 90,557 (97.0%) ordered once and 2,801
 6. `python src/load_raw.py`
 7. Load the variables (`. .\load_env.ps1` on Windows PowerShell), then `dbt build --profiles-dir .`
 
-To run the same pipeline on synthetic data: `python src/make_sample_data.py data/sample`, then set `RAW_DIR=data/sample` before step 6.
+To run the same pipeline on synthetic data: `python src/make_sample_data.py data/sample`, then set `RAW_DIR=data/sample` and point `POSTGRES_DB` at a separate database before step 6, so your real tables are not overwritten.
 
 ## Attribution
 
